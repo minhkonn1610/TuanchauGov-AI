@@ -1,13 +1,17 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/static/styles.css",
-      "destination": "/styles.css"
-    },
-    {
-      "source": "/static/app.js",
-      "destination": "/app.js"
-    }
-  ]
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "rewrites": [
+        {
+            "source": "/api/(.*)",
+            "destination": "http://180.93.194.147:8000/api/$1"
+        },
+        {
+            "source": "/static/styles.css",
+            "destination": "/styles.css"
+        },
+        {
+            "source": "/static/app.js",
+            "destination": "/app.js"
+        }
+    ]
 }
