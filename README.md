@@ -323,3 +323,23 @@ Các hướng có thể tiếp tục nghiên cứu và hoàn thiện gồm:
 - Cải thiện cơ chế lưu đệm embedding, kết quả truy xuất và câu trả lời.
 - Mở rộng bộ dữ liệu kiểm thử để đánh giá độ chính xác trên nhiều loại tài liệu hành chính.
 - Hoàn thiện quy trình triển khai, giám sát và bảo trì trong môi trường sử dụng thực tế.
+
+## 11. Triển khai Web bằng Docker Compose
+
+Compose khởi chạy FastAPI cùng giao diện web, Neo4j và Redis. Nếu chưa có `.env`, tạo file này từ `.env.example` rồi đặt mật khẩu Neo4j và khóa API LLM phù hợp:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Khởi động các dịch vụ:
+
+```powershell
+docker compose up --build -d
+```
+
+Mở `http://localhost:8000`. Xem log backend bằng `docker compose logs -f web`; dừng dịch vụ bằng `docker compose down`.
+
+Trong mạng Docker, backend kết nối tới Neo4j qua `neo4j:7687` và Redis qua `redis:6379` (tên service trong Compose). Các giá trị này được cấu hình riêng cho container, vì vậy `NEO4J_URI=bolt://localhost:7687` và `REDIS_HOST=localhost` trong `.env` vẫn dùng được khi chạy backend trực tiếp trên máy. PDF đã tải lên được lưu trong volume `app_data`; model đã tải được giữ trong volume `model_cache`.
+
+Image cài các gói trong `requirements.txt`. OCR đầu trang là thành phần tùy chọn và cần môi trường PaddleOCR riêng theo `scripts/requirements-ocr.txt`; image mặc định chưa bật worker OCR này.

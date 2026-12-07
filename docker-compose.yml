@@ -12,6 +12,14 @@ services:
     volumes:
       - neo4j_data:/data
       - neo4j_logs:/logs
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - cypher-shell -u "$${NEO4J_AUTH%%/*}" -p "$${NEO4J_AUTH#*/}" 'RETURN 1' --format plain >/dev/null 2>&1
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
   redis:
     image: redis:7-alpine
     container_name: chat-with-tb-redis
@@ -19,6 +27,45 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: chat-with-tb-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Containers resolve each other by Compose service name, not localhost.
+      NEO4J_URI: bolt://neo4j:7687
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      MODEL_CACHE_DIR: /app/models_cache
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+    volumes:
+      - app_data:/app/data
+      - model_cache:/app/models_cache
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
   redis-insight:
     image: redis/redisinsight:latest
     container_name: chat-with-tb-redis-insight
@@ -33,4 +80,6 @@ volumes:
   neo4j_data:
   neo4j_logs:
   redis_data:
+  app_data:
+  model_cache:
   redisinsight_data:

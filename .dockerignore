@@ -1,0 +1,16 @@
+.git
+.venv
+.venv-ocr
+__pycache__
+*.py[cod]
+.env
+.env.*
+!.env.example
+models_cache
+data/raw/pdf/*
+!data/raw/pdf/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+docs
+scripts
+*.zip
